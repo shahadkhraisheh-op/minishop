@@ -5,7 +5,6 @@ import type { Product, ProductResponse } from "../types/Product";
 
 export const PAGE_SIZE = 12;
 
-// Get all products
 
 export function getProducts(
   page: number = 1,
@@ -20,7 +19,6 @@ export function getProducts(
   );
 }
 
-// Get categories
 
 export function getCategories(signal?: AbortSignal): Promise<Category[]> {
   return get<Category[]>(
@@ -30,7 +28,6 @@ export function getCategories(signal?: AbortSignal): Promise<Category[]> {
   );
 }
 
-// Search products
 
 export function searchProducts(
   query: string,
@@ -46,7 +43,6 @@ export function searchProducts(
   );
 }
 
-// Get products by category
 
 export function getProductsByCategory(
   category: string,
@@ -62,7 +58,6 @@ export function getProductsByCategory(
   );
 }
 
-// Get product by ID
 
 export function getProductById(
   id: string | number,
@@ -75,7 +70,6 @@ export function getProductById(
   );
 }
 
-// Handle search, category and pagination
 
 export function getFilteredProducts(
   search: string,
@@ -87,7 +81,6 @@ export function getFilteredProducts(
 
   const skip = (page - 1) * PAGE_SIZE;
 
-  // Search and category together
 
   if (query !== "" && category !== "all") {
     return get<ProductResponse>(
@@ -108,19 +101,16 @@ export function getFilteredProducts(
     });
   }
 
-  // Search only
 
   if (query !== "") {
     return searchProducts(query, page, signal);
   }
 
-  // Category only
 
   if (category !== "all") {
     return getProductsByCategory(category, page, signal);
   }
 
-  // All products
 
   return getProducts(page, signal);
 }
