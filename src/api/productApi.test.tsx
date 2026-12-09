@@ -8,8 +8,7 @@ describe("Product API", () => {
       products: [mockProduct],
       total: 1,
       skip: 0,
-      limit: 24,
-    };
+      limit: 24,};
 
     vi.stubGlobal(
       "fetch",

@@ -1,15 +1,10 @@
 import { get } from "./apiClinet";
-
 import type { Category } from "../types/Category";
 import type { Product, ProductResponse } from "../types/Product";
-
 export const PAGE_SIZE = 12;
 
 
-export function getProducts(
-  page: number = 1,
-  signal?: AbortSignal,
-): Promise<ProductResponse> {
+export function getProducts(page: number = 1, signal?: AbortSignal,): Promise<ProductResponse> {
   const skip = (page - 1) * PAGE_SIZE;
 
   return get<ProductResponse>(
@@ -19,7 +14,6 @@ export function getProducts(
   );
 }
 
-
 export function getCategories(signal?: AbortSignal): Promise<Category[]> {
   return get<Category[]>(
     "/products/categories",
@@ -28,7 +22,6 @@ export function getCategories(signal?: AbortSignal): Promise<Category[]> {
   );
 }
 
-
 export function searchProducts(
   query: string,
   page: number = 1,
@@ -36,13 +29,12 @@ export function searchProducts(
 ): Promise<ProductResponse> {
   const skip = (page - 1) * PAGE_SIZE;
 
-  return get<ProductResponse>(
-    `/products/search?q=${encodeURIComponent(query)}&limit=${PAGE_SIZE}&skip=${skip}`,
-    signal,
+  return get<ProductResponse>( 
+  `/products/search?q=${encodeURIComponent(query)}&limit=${PAGE_SIZE}&skip=${skip}`,
+   signal,
     "Couldn't search products.",
   );
 }
-
 
 export function getProductsByCategory(
   category: string,
@@ -57,8 +49,6 @@ export function getProductsByCategory(
     "Couldn't load category products.",
   );
 }
-
-
 export function getProductById(
   id: string | number,
   signal?: AbortSignal,

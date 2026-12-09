@@ -24,42 +24,20 @@ export default function Dashboard({
   onRemove,
   onCheckout,
 }: ShopProps) {
-  // Products
 
   const [products, setProducts] = useState<Product[]>([]);
-
-  // Search
-
   const [search, setSearch] = useState("");
-
   const [debouncedSearch, setDebouncedSearch] = useState("");
-
-  // Categories
-
   const [categories, setCategories] = useState<Category[]>([]);
-
   const [selectedCategory, setSelectedCategory] = useState("all");
-
-  // Loading and error
-
   const [loading, setLoading] = useState(true);
-
-  const [error, setError] = useState<string | null>(null);
-
+ const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
-
-  // Pagination
-
   const [currentPage, setCurrentPage] = useState(1);
+const [totalProducts, setTotalProducts] = useState(0);
+const totalPages = Math.ceil(totalProducts / PAGE_SIZE);
 
-  const [totalProducts, setTotalProducts] = useState(0);
-
-  const totalPages = Math.ceil(totalProducts / PAGE_SIZE);
-
-  // ==========================
-  // Fetch categories
-  // ==========================
-
+  
   useEffect(() => {
     const controller = new AbortController();
 
@@ -79,10 +57,7 @@ export default function Dashboard({
     return () => controller.abort();
   }, []);
 
-  // ==========================
-  // Debounce search
-  // ==========================
-
+ 
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
@@ -92,9 +67,6 @@ export default function Dashboard({
     return () => clearTimeout(timer);
   }, [search]);
 
-  // ==========================
-  // Fetch products
-  // ==========================
 
   useEffect(() => {
     const controller = new AbortController();
@@ -139,19 +111,13 @@ export default function Dashboard({
     return () => controller.abort();
   }, [debouncedSearch, selectedCategory, currentPage, retryCount]);
 
-  // ==========================
-  // Change category
-  // ==========================
 
   function handleCategoryChange(category: string): void {
     setSelectedCategory(category);
     setCurrentPage(1);
   }
 
-  // ==========================
-  // Change page
-  // ==========================
-
+ 
   function handlePageChange(page: number): void {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
@@ -163,28 +129,17 @@ export default function Dashboard({
     }
   }
 
-  // ==========================
-  // Retry API request
-  // ==========================
-
   function handleRetry(): void {
     setRetryCount((previous) => previous + 1);
   }
 
-  // ==========================
-  // Clear filters
-  // ==========================
-
+  
   function clearFilters(): void {
     setSearch("");
     setDebouncedSearch("");
     setSelectedCategory("all");
     setCurrentPage(1);
   }
-
-  // ==========================
-  // Render Dashboard
-  // ==========================
 
   return (
     <div className="dashboard">
