@@ -1,79 +1,45 @@
 import type { CartItem } from "../types/CartItem";
-
-import {
-    getDiscountedPrice,
-    formatPrice
-} from "../utils/priceUtils";
+import { getCartTotals, formatPrice } from "../utils/priceUtils";
 
 interface CartSummaryProps {
-    cartItems: CartItem[];
-
-    onCheckout: () => void;
+  cartItems: CartItem[];
+  onCheckout: () => void;
 }
 
 export default function CartSummary({
-    cartItems,
-    onCheckout
+  cartItems,
+  onCheckout,
 }: CartSummaryProps) {
+  const { subtotal, discount, total } = getCartTotals(cartItems);
 
-    const subtotalCents = cartItems.reduce(
-        (sum, item) =>
-            sum +
-            Math.round(item.product.price * 100)
-            * item.quantity,
-        0
-    );
+  return (
+    <div className="cart-summary">
+      <div className="summary-row">
+        <span>Subtotal</span>
 
-    const totalCents = cartItems.reduce(
-        (sum, item) => {
+        <strong>{formatPrice(subtotal)}</strong>
+      </div>
 
-            const finalPrice = getDiscountedPrice(
-                item.product.price,
-                item.product.discountPercentage
-            );
+      <div className="summary-row discount-row">
+        <span>Discounts</span>
 
-            return sum +
-                Math.round(finalPrice * 100)
-                * item.quantity;
+        <strong>-{formatPrice(discount)}</strong>
+      </div>
 
-        },
-        0
-    );
+      <div className="summary-row total-row">
+        <span>Total</span>
 
-    const subtotal = subtotalCents / 100;
+        <strong>{formatPrice(total)}</strong>
+      </div>
 
-    const total = totalCents / 100;
-
-    const discount = (subtotalCents - totalCents) / 100;
-
-    return (
-        <div className="cart-summary">
-
-            <div className="summary-row">
-                <span>Subtotal</span>
-                <strong>{formatPrice(subtotal)}</strong>
-            </div>
-
-            <div className="summary-row discount-row">
-                <span>Discount</span>
-                <strong>-{formatPrice(discount)}</strong>
-            </div>
-
-            <div className="summary-row total-row">
-                <span>Total</span>
-                <strong>{formatPrice(total)}</strong>
-            </div>
-
-            <button
-                type="button"
-                className="checkout-button"
-                onClick={onCheckout}
-                disabled={cartItems.length === 0}
-            >
-                Checkout
-            </button>
-
-
-        </div>
-    );
+      <button
+        type="button"
+        className="checkout-button"
+        onClick={onCheckout}
+        disabled={cartItems.length === 0}
+      >
+        Checkout
+      </button>
+    </div>
+  );
 }

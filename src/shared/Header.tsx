@@ -1,49 +1,31 @@
-import Logo from "./logo";
-
+import Logo from "./logo/logo";
 import SearchBar from "../dashboard/SearchBar";
-
-import CartButton from "../cart/CartButton";
+import CartButton from "../cart/cartButton/CartButton";
 
 interface HeaderProps {
-    search?: string;
-
-    onSearch?: (value: string) => void;
-
-    cartCount: number;
-
-    onOpenCart: () => void;
+  search?: string;
+  onSearch?: (value: string) => void;
+  cartCount: number;
+  onOpenCart: () => void;
 }
 
 export default function Header({
-    search = "",
-    onSearch,
-    cartCount,
-    onOpenCart
+  search = "",
+  onSearch,
+  cartCount,
+  onOpenCart,
 }: HeaderProps) {
+  return (
+    <header className="header">
+      <Logo />
 
-    return (
-        <header className="header">
+      {onSearch ? (
+        <SearchBar value={search} onChange={onSearch} />
+      ) : (
+        <div className="header-spacer" />
+      )}
 
-            <Logo />
-
-            {onSearch ? (
-
-                <SearchBar
-                    value={search}
-                    onChange={onSearch}
-                />
-
-            ) : (
-
-                <div className="header-spacer" />
-
-            )}
-
-            <CartButton
-                count={cartCount}
-                onClick={onOpenCart}
-            />
-
-        </header>
-    );
+      <CartButton count={cartCount} onClick={onOpenCart} />
+    </header>
+  );
 }

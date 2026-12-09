@@ -1,190 +1,114 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router";
-
-import Logo from "../shared/logo";
-import Loading from "../shared/Loading";
-import ErrorMessage from "../shared/ErrorMessage";
-
+import Logo from "../shared/logo/logo";
+import Loading from "../shared/loding/Loading";
+import ErrorMessage from "../shared/errorMassage/ErrorMessage";
 import type { Product } from "../types/Product";
-
 import "./ProductDetails.css";
+import { getProductById } from "../api/ProductApi";
 
 export default function ProductDetails() {
+  const { id } = useParams();
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-    const { id } = useParams();
-
-    const [product, setProduct] = useState<Product | null>(null);
-
-    const [loading, setLoading] = useState(true);
-
-    const [error, setError] = useState("");
-
-    useEffect(() => {
-
-        const controller = new AbortController();
-
-        async function fetchProduct() {
-
-            try {
-
-                setLoading(true);
-                setError("");
-                setProduct(null);
-
-                const response = await fetch(
-                    `https://dummyjson.com/products/${id}`,
-                    { signal: controller.signal }
-                );
-
-                if (!response.ok) {
-                    throw new Error("Product not found");
-                }
-
-                const data: Product = await response.json();
-
-                if (!controller.signal.aborted) {
-                    setProduct(data);
-                }
-
-            } catch (err) {
-
-                if (!controller.signal.aborted) {
-                    setError(
-                        err instanceof Error
-                            ? err.message
-                            : "Failed to load product"
-                    );
-                }
-
-            } finally {
-
-                if (!controller.signal.aborted) {
-                    setLoading(false);
-                }
-
-            }
-
+  useEffect(() => {
+    if (!id) {
+      setError("Missing product ID.");
+      setLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+    setProduct(null);
+    getProductById(id, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setProduct(data);
         }
-
-        fetchProduct();
-
-        return () => controller.abort();
-
-    }, [id]);
-
-
-    useEffect(() => {
-
-        if (product) {
-            document.title = `${product.title} · MiniShop`;
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load product.",
+          );
         }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+    return () => controller.abort();
+  }, [id]);
 
-        return () => {
-            document.title = "MiniShop";
-        };
+  return (
+    <div className="details-page">
+      <Logo />
 
-    }, [product]);
+      <div className="details-navigation">
+        <Link to="/" className="back-button">
+          ← Back
+        </Link>
+      </div>
 
+      {loading ? (
+        <Loading message="Loading product..." />
+      ) : error ? (
+        <ErrorMessage message={error} />
+      ) : product && String(product.id) === id ? (
+        <div className="details-container">
+          <div className="details-image-container">
+            <img
+              src={product.thumbnail}
+              alt={product.title}
+              className="details-image"
+            />
+          </div>
 
-    return (
-        <div className="details-page">
+          <div className="details-info">
+            <p className="details-category">{product.category}</p>
 
-            <Logo />
+            <h1>{product.title}</h1>
 
-            <div className="details-navigation">
+            <div className="details-price-row">
+              <strong className="details-product-price">
+                ${product.price.toFixed(2)}
+              </strong>
 
-                <Link to="/" className="back-button">
-                    ← Back
-                </Link>
-
+              <span className="details-rating">
+                ★ {product.rating.toFixed(1)}
+              </span>
             </div>
 
-            {loading ? (
+            <p className="details-description">{product.description}</p>
 
-                <Loading message="Loading product..." />
+            <div className="details-specifications">
+              <div className="specification-box">
+                <span>Brand</span>
 
-            ) : error ? (
+                <strong>{product.brand ?? "Unknown"}</strong>
+              </div>
 
-                <ErrorMessage message={error} />
+              <div className="specification-box">
+                <span>In Stock</span>
 
-            ) : product && String(product.id) === id ? (
+                <strong>{product.stock}</strong>
+              </div>
 
-                <div className="details-container">
+              <div className="specification-box">
+                <span>Category</span>
 
-                    <div className="details-image-container">
-
-                        <img
-                            src={product.thumbnail}
-                            alt={product.title}
-                            className="details-image"
-                        />
-
-                    </div>
-
-                    <div className="details-info">
-
-                        <p className="details-category">
-                            {product.category}
-                        </p>
-
-                        <h1>{product.title}</h1>
-
-                        <div className="details-price-row">
-
-                            <strong className="details-product-price">
-                                ${product.price.toFixed(2)}
-                            </strong>
-
-                            <span className="details-rating">
-                                ★ {product.rating.toFixed(1)}
-                            </span>
-
-                        </div>
-
-                        <p className="details-description">
-                            {product.description}
-                        </p>
-
-                        <div className="details-specifications">
-
-                            <div className="specification-box">
-
-                                <span>Brand</span>
-
-                                <strong>
-                                    {product.brand ?? "Unknown"}
-                                </strong>
-
-                            </div>
-
-                            <div className="specification-box">
-
-                                <span>In Stock</span>
-
-                                <strong>{product.stock}</strong>
-
-                            </div>
-
-                            <div className="specification-box">
-
-                                <span>Category</span>
-
-                                <strong>{product.category}</strong>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            ) : (
-
-                <Loading message="Loading product..." />
-
-            )}
-
+                <strong>{product.category}</strong>
+              </div>
+            </div>
+          </div>
         </div>
-    );
+      ) : (
+        <Loading message="Loading product..." />
+      )}
+    </div>
+  );
 }

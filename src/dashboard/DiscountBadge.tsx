@@ -1,20 +1,15 @@
 interface DiscountBadgeProps {
-    discountPercentage: number;
+  discountPercentage: number;
 }
 
 export default function DiscountBadge({
-    discountPercentage
+  discountPercentage,
 }: DiscountBadgeProps) {
+  if (discountPercentage <= 0) {
+    return null;
+  }
 
-    if (discountPercentage <= 0) {
-        return null;
-    }
-
-    return (
-        <span className="discount-badge">
-
-            -{Math.round(discountPercentage)}%
-
-        </span>
-    );
+  return (
+    <span className="discount-badge">-{Math.round(discountPercentage)}%</span>
+  );
 }

@@ -1,271 +1,249 @@
 import { useEffect, useState } from "react";
-
 import Header from "../shared/Header";
 import ProductGrid from "./ProductGrid";
 import CategoryFilter from "./CategoryFilter";
-
-import Loading from "../shared/Loading";
-import ErrorMessage from "../shared/ErrorMessage";
+import Pagination from "./Pagination";
+import Loading from "../shared/loding/Loading";
+import ErrorMessage from "../shared//errorMassage/ErrorMessage";
 import EmptyState from "../shared/EmptyState";
-
 import Cart from "../cart/Cart";
-
 import type { Category } from "../types/Category";
+import type { Product } from "../types/Product";
 import type { ShopProps } from "../types/shopProps";
-
-import type {
-    Product,
-    ProductResponse
-} from "../types/Product";
-
+import { getCategories, getFilteredProducts, PAGE_SIZE,} from "../api/ProductApi";
 import "./Dashboard.css";
 
 export default function Dashboard({
-    cartItems,
-    cartCount,
-    isCartOpen,
-    onAddToCart,
-    onOpenCart,
-    onCloseCart,
-    onIncrease,
-    onDecrease,
-    onRemove,
-    onCheckout
+  cartItems,
+  cartCount,
+  onAddToCart,
+  onOpenCart,
+  onCloseCart,
+  onIncrease,
+  onDecrease,
+  onRemove,
+  onCheckout,
 }: ShopProps) {
+  // Products
 
-    const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
 
-    const [search, setSearch] = useState("");
+  // Search
 
-    const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [search, setSearch] = useState("");
 
-    const [categories, setCategories] = useState<Category[]>([]);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
-    const [selectedCategory, setSelectedCategory] = useState("all");
+  // Categories
 
-    const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<Category[]>([]);
 
-    const [error, setError] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState("all");
 
-    const [retryCount, setRetryCount] = useState(0);
+  // Loading and error
 
+  const [loading, setLoading] = useState(true);
 
-    // Fetch categories
+  const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
+  const [retryCount, setRetryCount] = useState(0);
 
-        const controller = new AbortController();
+  // Pagination
 
-        async function fetchCategories() {
+  const [currentPage, setCurrentPage] = useState(1);
 
-            try {
+  const [totalProducts, setTotalProducts] = useState(0);
 
-                const response = await fetch(
-                    "https://dummyjson.com/products/categories",
-                    { signal: controller.signal }
-                );
+  const totalPages = Math.ceil(totalProducts / PAGE_SIZE);
 
-                if (!response.ok) {
-                    throw new Error("Couldn't load categories");
-                }
+  // ==========================
+  // Fetch categories
+  // ==========================
 
-                const data: Category[] = await response.json();
+  useEffect(() => {
+    const controller = new AbortController();
 
-                if (!controller.signal.aborted) {
-                    setCategories(data);
-                }
-
-            } catch (err) {
-
-                if (!controller.signal.aborted) {
-                    console.error(err);
-                }
-
-            }
+    getCategories(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setCategories(data);
         }
+      })
 
-        fetchCategories();
-
-        return () => controller.abort();
-
-    }, []);
-
-
-    // Debounce search
-
-    useEffect(() => {
-
-        const timer = setTimeout(() => {
-            setDebouncedSearch(search);
-        }, 400);
-
-        return () => clearTimeout(timer);
-
-    }, [search]);
-
-
-    // Fetch products
-
-    useEffect(() => {
-
-        const controller = new AbortController();
-
-        async function fetchProducts() {
-
-            try {
-
-                setLoading(true);
-                setError(null);
-
-                const query = debouncedSearch.trim();
-
-                let url = "https://dummyjson.com/products?limit=24";
-
-                if (query !== "") {
-
-                    url =
-                        `https://dummyjson.com/products/search?q=${encodeURIComponent(query)}&limit=0`;
-
-                } else if (selectedCategory !== "all") {
-
-                    url =
-                        `https://dummyjson.com/products/category/${encodeURIComponent(selectedCategory)}?limit=24`;
-
-                }
-
-                const response = await fetch(url, {
-                    signal: controller.signal
-                });
-
-                if (!response.ok) {
-                    throw new Error("Couldn't load products.");
-                }
-
-                const data: ProductResponse = await response.json();
-
-                let result = data.products;
-
-                if (
-                    query !== "" &&
-                    selectedCategory !== "all"
-                ) {
-
-                    result = result.filter(product =>
-                        product.category === selectedCategory
-                    );
-
-                }
-
-                if (!controller.signal.aborted) {
-                    setProducts(result);
-                }
-
-            } catch (err) {
-
-                if (!controller.signal.aborted) {
-
-                    setError(
-                        err instanceof Error
-                            ? err.message
-                            : "Something went wrong."
-                    );
-
-                }
-
-            } finally {
-
-                if (!controller.signal.aborted) {
-                    setLoading(false);
-                }
-
-            }
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          console.error(err);
         }
+      });
 
-        fetchProducts();
+    return () => controller.abort();
+  }, []);
 
-        return () => controller.abort();
+  // ==========================
+  // Debounce search
+  // ==========================
 
-    }, [debouncedSearch, selectedCategory, retryCount]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setCurrentPage(1);
+    }, 400);
 
+    return () => clearTimeout(timer);
+  }, [search]);
 
-    function handleRetry(): void {
-        setRetryCount(previous => previous + 1);
+  // ==========================
+  // Fetch products
+  // ==========================
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    setLoading(true);
+    setError(null);
+
+    getFilteredProducts(
+      debouncedSearch,
+      selectedCategory,
+      currentPage,
+      controller.signal,
+    )
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          const lastPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
+
+          if (currentPage > lastPage) {
+            setCurrentPage(lastPage);
+            return;
+          }
+
+          setProducts(data.products);
+          setTotalProducts(data.total);
+        }
+      })
+
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setError(
+            err instanceof Error ? err.message : "Something went wrong.",
+          );
+        }
+      })
+
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [debouncedSearch, selectedCategory, currentPage, retryCount]);
+
+  // ==========================
+  // Change category
+  // ==========================
+
+  function handleCategoryChange(category: string): void {
+    setSelectedCategory(category);
+    setCurrentPage(1);
+  }
+
+  // ==========================
+  // Change page
+  // ==========================
+
+  function handlePageChange(page: number): void {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
     }
+  }
 
+  // ==========================
+  // Retry API request
+  // ==========================
 
-    function clearFilters(): void {
+  function handleRetry(): void {
+    setRetryCount((previous) => previous + 1);
+  }
 
-        setSearch("");
-        setDebouncedSearch("");
-        setSelectedCategory("all");
+  // ==========================
+  // Clear filters
+  // ==========================
 
-    }
+  function clearFilters(): void {
+    setSearch("");
+    setDebouncedSearch("");
+    setSelectedCategory("all");
+    setCurrentPage(1);
+  }
 
+  // ==========================
+  // Render Dashboard
+  // ==========================
 
-return (
+  return (
     <div className="dashboard">
-
-        <div className="dashboard-left">
-
-            <Header
-                search={search}
-                onSearch={setSearch}
-                cartCount={cartCount}
-                onOpenCart={onOpenCart}
-            />
-
-            <main className="dashboard-content">
-
-                <CategoryFilter
-                    categories={categories}
-                    selectedCategory={selectedCategory}
-                    onCategoryChange={setSelectedCategory}
-                />
-
-                {loading ? (
-
-                    <Loading message="Loading products..." />
-
-                ) : error ? (
-
-                    <ErrorMessage
-                        message={error}
-                        onRetry={handleRetry}
-                    />
-
-                ) : products.length === 0 ? (
-
-                    <EmptyState onAction={clearFilters} />
-
-                ) : (
-
-                    <>
-                        <p>
-                            Showing {products.length} products
-                        </p>
-
-                        <ProductGrid
-                            products={products}
-                            cartItems={cartItems}
-                            onAddToCart={onAddToCart}
-                        />
-                    </>
-
-                )}
-
-            </main>
-
-        </div>
-
-        <Cart
-            cartItems={cartItems}
-            isOpen={true}
-            onClose={onCloseCart}
-            onIncrease={onIncrease}
-            onDecrease={onDecrease}
-            onRemove={onRemove}
-            onCheckout={onCheckout}
+      <div className="dashboard-left">
+        <Header
+          search={search}
+          onSearch={setSearch}
+          cartCount={cartCount}
+          onOpenCart={onOpenCart}
         />
 
+        <main className="dashboard-content">
+          <CategoryFilter
+            categories={categories}
+            selectedCategory={selectedCategory}
+            onCategoryChange={handleCategoryChange}
+          />
+
+          {loading ? (
+            <Loading message="Loading products..." />
+          ) : error ? (
+            <ErrorMessage message={error} onRetry={handleRetry} />
+          ) : products.length === 0 ? (
+            <EmptyState onAction={clearFilters} />
+          ) : (
+            <>
+              <p className="product-count">
+                Showing {(currentPage - 1) * PAGE_SIZE + 1}
+                {" – "}
+                {(currentPage - 1) * PAGE_SIZE + products.length}
+                {" of "}
+                {totalProducts} products
+              </p>
+
+              <ProductGrid
+                products={products}
+                cartItems={cartItems}
+                onAddToCart={onAddToCart}
+              />
+
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            </>
+          )}
+        </main>
+      </div>
+
+      <Cart
+        cartItems={cartItems}
+        isOpen={true}
+        onClose={onCloseCart}
+        onIncrease={onIncrease}
+        onDecrease={onDecrease}
+        onRemove={onRemove}
+        onCheckout={onCheckout}
+      />
     </div>
-);}
+  );
+}
