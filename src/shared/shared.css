@@ -1,0 +1,186 @@
+/* Shared buttons */
+
+.shared-button {
+    padding: 12px 20px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.button-primary {
+    background: #0b7187;
+    color: white;
+}
+
+.button-secondary {
+    background: white;
+    color: #0b7187;
+    border-color: #0b7187;
+}
+
+.button-danger {
+    background: #a12626;
+    color: white;
+}
+
+.shared-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* Loading, Error and Empty states */
+
+.state-container {
+    min-height: 350px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    padding: 24px;
+}
+
+.state-container h2,
+.state-container h3 {
+    margin: 0;
+    color: #102131;
+}
+
+.state-container p {
+    color: #526170;
+    margin: 0;
+}
+
+
+/* Loading spinner */
+
+.spinner {
+    width: 48px;
+    height: 48px;
+    border: 5px solid #d5dce0;
+    border-top-color: #0b7187;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* Error */
+
+.error-icon {
+    width: 58px;
+    height: 58px;
+    border: 3px solid #a12626;
+    border-radius: 50%;
+    color: #a12626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.state-container .error-title {
+    color: #a12626;
+}
+
+
+/* Empty state */
+
+.empty-icon {
+    font-size: 48px;
+}
+
+
+/* Product price */
+
+.product-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.final-price {
+    color: #102131;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.original-price {
+    color: #7d8790;
+    font-size: 13px;
+    text-decoration: line-through;
+}
+
+
+/* Rating */
+
+.product-rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: #526170;
+}
+
+
+/* Discount badge */
+
+.discount-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 1;
+    background: #102131;
+    color: white;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+
+/* Add to cart button */
+
+.add-to-cart {
+    width: 100%;
+    padding: 12px;
+    background: #0b7187;
+    color: white;
+    border: 2px solid transparent;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.add-to-cart:hover {
+    background: #095c6e;
+}
+
+.add-to-cart.in-cart {
+    background: #e1eef1;
+    color: #0b7187;
+    border-color: #9ec3d1;
+}
+
+.add-to-cart:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Header */
+
+.header-spacer {
+    flex: 1;
+}
